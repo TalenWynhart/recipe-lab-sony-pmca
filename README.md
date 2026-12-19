@@ -520,3 +520,44 @@ Inter, Archivo and Space Mono, cut for the recipe card (`assets/fonts/Card*.ttf`
 Additional term under GPL-3.0 section 7(b): any copy or modified version must preserve the attribution
 "Based on Recipe Lab by André Domingues" in its source notices and, where it has an interactive user interface, in
 the Appropriate Legal Notices it displays.
+
+
+## Alert Rules
+
+Example Prometheus alerting rules (`monitoring/alerts.yml`):
+
+```yaml
+groups:
+  - name: recipe-lab-sony-pmca
+    interval: 30s
+    rules:
+      - alert: HighErrorRate
+        expr: rate(http_server_requests_seconds_count{status=~"5.."}[5m]) > 0.01
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "5xx rate {{ $value | humanizePercentage }}"
+
+      - alert: SlowResponse
+        expr: histogram_quantile(0.99, rate(http_server_requests_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "P99 latency {{ $value }}s exceeds 2s"
+
+      - alert: DBConnectionPoolExhausted
+        expr: hikaricp_connections_active / hikaricp_connections_max > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Connection pool at {{ $value | humanizePercentage }}"
+
+      - alert: PodCrashLooping
+        expr: rate(kube_pod_container_status_restarts_total[15m]) > 0
+        for: 10m
+        labels:
+          severity: critical
+```
