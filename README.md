@@ -561,3 +561,20 @@ groups:
         labels:
           severity: critical
 ```
+
+
+## Environments
+
+recipe-lab-sony-pmca operates three environments.
+
+| Env | Purpose | Deploy | Data | URL |
+|-----|---------|--------|------|-----|
+| **dev** | Day-to-day dev | On every push | Fresh seed data | dev.recipe-lab-sony-pmca.example.com |
+| **staging** | Pre-prod verification | On merge to main | Production copy (anonymized) | staging.recipe-lab-sony-pmca.example.com |
+| **production** | Live service | On tagged release | Real | recipe-lab-sony-pmca.example.com |
+
+### Promotion Flow
+`dev → staging` (auto on merge) → manual approval → `production` (on tag)
+
+### Secrets Management
+All secrets in environment variables — never hardcoded. Rotate quarterly via Vault.
